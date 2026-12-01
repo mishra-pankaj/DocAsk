@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Environment and secrets
+.env
+
+# Uploaded files and local data
+uploads/
+
+# Node (for later, the frontend)
+node_modules/
+dist/
+
+# OS and editor
+.DS_Store
+.vscode/
+.idea/
