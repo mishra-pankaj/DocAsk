@@ -32,12 +32,16 @@ def ingest_pdf(pdf_path: str, filename: str | None = None) -> int:
     page_count = len(pages)
 
     with get_connection() as conn:
-        # 1. Duplicate check and create the document row
+    # 1. Duplicate check, retry cleanup, and create the document row
         existing = conn.execute(
-            "SELECT id FROM documents WHERE file_hash = %s", (file_hash,)
+            "SELECT id, status FROM documents WHERE file_hash = %s", (file_hash,)
         ).fetchone()
         if existing:
-            raise DuplicateDocumentError(existing[0])
+            if existing[1] == "ready":
+                raise DuplicateDocumentError(existing[0])
+            # A previous attempt failed; remove it so this upload can retry
+            conn.execute("DELETE FROM documents WHERE id = %s", (existing[0],))
+            conn.commit()
 
         doc_id = conn.execute(
             """

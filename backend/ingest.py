@@ -30,10 +30,11 @@ def chunk_text(text: str, chunk_size: int = 500, overlap: int = 50) -> list[dict
 
 
 def build_chunks(pdf_path: str, chunk_size: int = 500, overlap: int = 50) -> list[dict]:
-    """Return a flat list of chunks tagged with page number and char offsets."""
+    """Return a flat list of chunks with document-wide chunk_index and char offsets."""
     results = []
+    chunk_index = 0  # unique across the whole document, not per page
     for page in extract_pages(pdf_path):
-        for chunk_index, c in enumerate(chunk_text(page["text"], chunk_size, overlap)):
+        for c in chunk_text(page["text"], chunk_size, overlap):
             results.append({
                 "page_number": page["page_number"],
                 "chunk_index": chunk_index,
@@ -41,6 +42,7 @@ def build_chunks(pdf_path: str, chunk_size: int = 500, overlap: int = 50) -> lis
                 "char_start": c["char_start"],
                 "char_end": c["char_end"],
             })
+            chunk_index += 1
     return results
 
 if __name__ == "__main__":

@@ -42,6 +42,8 @@ async def upload_document(file: UploadFile = File(...)):
         raise HTTPException(status_code=409, detail=str(e))
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Ingestion failed: {e}")
     finally:
         Path(tmp_path).unlink(missing_ok=True)
 
