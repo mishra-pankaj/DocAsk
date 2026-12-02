@@ -11,9 +11,9 @@ def extract_pages(pdf_path: str) -> list[dict]:
     return pages
 
 
-def chunk_text(text: str, chunk_size: int = 500, overlap: int = 50) -> list[str]:
-    """Split text into overlapping character-based chunks."""
-    text = " ".join(text.split())  # collapse newlines and extra spaces
+def chunk_text(text: str, chunk_size: int = 500, overlap: int = 50) -> list[dict]:
+    """Split text into overlapping chunks. Offsets refer to the cleaned text."""
+    text = " ".join(text.split())  # collapse whitespace, matches cleaned offsets
     if not text:
         return []
 
@@ -21,25 +21,27 @@ def chunk_text(text: str, chunk_size: int = 500, overlap: int = 50) -> list[str]
     start = 0
     step = chunk_size - overlap
     while start < len(text):
-        chunks.append(text[start:start + chunk_size])
+        end = min(start + chunk_size, len(text))
+        chunks.append({"text": text[start:end], "char_start": start, "char_end": end})
+        if end == len(text):
+            break
         start += step
     return chunks
 
 
 def build_chunks(pdf_path: str, chunk_size: int = 500, overlap: int = 50) -> list[dict]:
-    """Return a flat list of chunks, each tagged with its page number."""
+    """Return a flat list of chunks tagged with page number and char offsets."""
     results = []
     for page in extract_pages(pdf_path):
-        for chunk_index, chunk in enumerate(
-            chunk_text(page["text"], chunk_size, overlap)
-        ):
+        for chunk_index, c in enumerate(chunk_text(page["text"], chunk_size, overlap)):
             results.append({
                 "page_number": page["page_number"],
                 "chunk_index": chunk_index,
-                "text": chunk,
+                "text": c["text"],
+                "char_start": c["char_start"],
+                "char_end": c["char_end"],
             })
     return results
-
 
 if __name__ == "__main__":
     import sys
