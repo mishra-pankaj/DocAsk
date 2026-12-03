@@ -22,24 +22,29 @@ export default function UploadBox({ onUploaded }) {
 
   if (uploading) {
     return (
-      <div>
-        <p>Processing your PDF...</p>
-        <p style={{ color: "#666" }}>This can take a minute for larger files.</p>
+      <div className="card">
+        <p>
+          <span className="spinner" />
+          Processing your PDF...
+        </p>
+        <p className="muted">This can take a minute for larger files.</p>
       </div>
     );
   }
 
   return (
-    <div>
-      <input
-        type="file"
-        accept="application/pdf"
-        onChange={(e) => setFile(e.target.files[0] ?? null)}
-      />
-      <button onClick={handleUpload} disabled={!file} style={{ marginLeft: 8 }}>
-        Upload
-      </button>
-      {error && <p style={{ color: "crimson" }}>{error}</p>}
+    <div className="card">
+      <div className="row">
+        <input
+          type="file"
+          accept="application/pdf"
+          onChange={(e) => setFile(e.target.files[0] ?? null)}
+        />
+        <button onClick={handleUpload} disabled={!file}>
+          Upload
+        </button>
+      </div>
+      {error && <p className="error">{error}</p>}
     </div>
   );
 }
